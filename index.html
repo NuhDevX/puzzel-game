@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Foto Keluarga ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .game-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+        
+        .upload-section {
+            display: flex;
+            gap: 10px;
+            margin-right: 15px;
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn.active {
+            background: #48bb78;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+        
+        .btn.shuffle {
+            background: #ed8936;
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+        }
+        
+        .btn.shuffle:hover {
+            background: #dd6b20;
+        }
+        
+        .btn.reset {
+            background: #e53e3e;
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+        }
+        
+        .btn.reset:hover {
+            background: #c53030;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            background: #f7fafc;
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .game-area {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .preview-section {
+            text-align: center;
+            position: relative;
+        }
+        
+        .preview-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .original-photo {
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 3px solid #667eea;
+        }
+        
+        .puzzle-container {
+            text-align: center;
+        }
+        
+        .puzzle-grid {
+            display: grid;
+            gap: 2px;
+            background: #333;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        
+        .puzzle-piece {
+            background-size: cover;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .puzzle-piece.selected {
+            border: 3px solid #48bb78;
+            transform: scale(1.1);
+        }
+        
+        .puzzle-piece.correct {
+            border: 3px solid #38a169;
+            animation: correctPulse 0.5s ease-out;
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        
+        .congratulations {
+            display: none;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .congrats-title {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .congrats-message {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .original-photo {
+                max-width: 200px;
+                max-height: 200px;
+            }
+            
+            .game-controls {
+                justify-content: center;
+            }
+            
+            .difficulty-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🧩 Puzzle Foto Keluarga</h1>
+            <p class="subtitle">Susun kembali foto keluarga tercinta!</p>
+        </div>
+        
+        <div class="game-controls">
+            <div class="upload-section">
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                <button class="btn" onclick="document.getElementById('imageUpload').click()">📷 Upload Foto</button>
+            </div>
+            <div class="difficulty-buttons">
+                <button class="btn active" onclick="setDifficulty(3)">Mudah (3x3)</button>
+                <button class="btn" onclick="setDifficulty(4)">Sedang (4x4)</button>
+                <button class="btn" onclick="setDifficulty(5)">Sulit (5x5)</button>
+            </div>
+            <button class="btn shuffle" onclick="shufflePuzzle()">🔄 Acak</button>
+            <button class="btn reset" onclick="resetGame()">🔄 Reset</button>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Waktu</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Langkah</div>
+                <div class="info-value" id="moves">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Progress</div>
+                <div class="info-value" id="progress">0%</div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="preview-section">
+                <h3 class="preview-title">Foto Asli</h3>
+                <canvas id="originalImage" class="original-photo"></canvas>
+                <div id="uploadPrompt" style="
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    color: #666;
+                    text-align: center;
+                    font-size: 0.9rem;
+                    pointer-events: none;
+                ">
+                    Upload foto untuk memulai
+                </div>
+            </div>
+            
+            <div class="puzzle-container">
+                <h3 class="preview-title">Puzzle</h3>
+                <div id="puzzleGrid" class="puzzle-grid"></div>
+            </div>
+        </div>
+        
+        <div id="congratulations" class="congratulations">
+            <h2 class="congrats-title">🎉 Selamat!</h2>
+            <p class="congrats-message">
+                Anda berhasil menyelesaikan puzzle foto keluarga!<br>
+                Waktu: <span id="finalTime">00:00</span> | Langkah: <span id="finalMoves">0</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        class PuzzleGame {
+            constructor() {
+                this.gridSize = 3;
+                this.pieces = [];
+                this.correctOrder = [];
+                this.selectedPiece = null;
+                this.moves = 0;
+                this.startTime = null;
+                this.timer = null;
+                this.gameStarted = false;
+                this.isComplete = false;
+                this.currentImage = null;
+                this.hasCustomImage = false;
+                
+                this.initializeGame();
+            }
+
+            initializeGame() {
+                this.createDefaultImage();
+                this.setupPuzzle();
+                this.updateDisplay();
+            }
+
+            createDefaultImage() {
+                // Membuat gambar keluarga sederhana dengan canvas
+                const canvas = document.getElementById('originalImage');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 250;
+                canvas.height = 250;
+
+                if (this.hasCustomImage && this.currentImage) {
+                    // Gunakan gambar custom
+                    this.drawImageToCanvas(this.currentImage, canvas);
+                } else {
+                    // Gambar default
+                    this.createFamilyImage(ctx);
+                }
+            }
+
+            createFamilyImage(ctx) {
+                // Background
+                const gradient = ctx.createLinearGradient(0, 0, 250, 250);
+                gradient.addColorStop(0, '#ff7e5f');
+                gradient.addColorStop(1, '#feb47b');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, 250, 250);
+
+                // Matahari
+                ctx.fillStyle = '#ffeb3b';
+                ctx.beginPath();
+                ctx.arc(200, 50, 25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Rumah
+                ctx.fillStyle = '#8d6e63';
+                ctx.fillRect(50, 150, 150, 80);
+                
+                // Atap
+                ctx.fillStyle = '#d32f2f';
+                ctx.beginPath();
+                ctx.moveTo(40, 150);
+                ctx.lineTo(125, 100);
+                ctx.lineTo(210, 150);
+                ctx.closePath();
+                ctx.fill();
+
+                // Pintu
+                ctx.fillStyle = '#5d4037';
+                ctx.fillRect(110, 180, 30, 50);
+
+                // Jendela
+                ctx.fillStyle = '#81c784';
+                ctx.fillRect(70, 170, 20, 20);
+                ctx.fillRect(160, 170, 20, 20);
+
+                // Keluarga (bentuk sederhana)
+                // Ayah
+                ctx.fillStyle = '#ffdbcb';
+                ctx.beginPath();
+                ctx.arc(80, 120, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#2196f3';
+                ctx.fillRect(70, 135, 20, 25);
+
+                // Ibu
+                ctx.fillStyle = '#ffdbcb';
+                ctx.beginPath();
+                ctx.arc(125, 115, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#e91e63';
+                ctx.fillRect(117, 127, 16, 23);
+
+                // Anak
+                ctx.fillStyle = '#ffdbcb';
+                ctx.beginPath();
+                ctx.arc(160, 125, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#4caf50';
+                ctx.fillRect(155, 135, 10, 20);
+
+                // Awan
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(60, 40, 12, 0, Math.PI * 2);
+                ctx.arc(75, 35, 15, 0, Math.PI * 2);
+                ctx.arc(90, 40, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pohon
+                ctx.fillStyle = '#8bc34a';
+                ctx.beginPath();
+                ctx.arc(30, 80, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#795548';
+                ctx.fillRect(25, 100, 10, 30);
+            }
+
+            drawImageToCanvas(image, canvas) {
+                const ctx = canvas.getContext('2d');
+                
+                // Hitung rasio untuk maintain aspect ratio
+                const canvasAspect = canvas.width / canvas.height;
+                const imageAspect = image.width / image.height;
+                
+                let drawWidth, drawHeight, offsetX, offsetY;
+                
+                if (imageAspect > canvasAspect) {
+                    // Image lebih lebar, fit ke height
+                    drawHeight = canvas.height;
+                    drawWidth = drawHeight * imageAspect;
+                    offsetX = (canvas.width - drawWidth) / 2;
+                    offsetY = 0;
+                } else {
+                    // Image lebih tinggi, fit ke width
+                    drawWidth = canvas.width;
+                    drawHeight = drawWidth / imageAspect;
+                    offsetX = 0;
+                    offsetY = (canvas.height - drawHeight) / 2;
+                }
+                
+                // Clear canvas dan fill dengan warna background
+                ctx.fillStyle = '#f0f0f0';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw image
+                ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
+            }
+
+            loadCustomImage(file) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        img.onload = () => {
+                            this.currentImage = img;
+                            this.hasCustomImage = true;
+                            
+                            // Hide upload prompt
+                            const prompt = document.getElementById('uploadPrompt');
+                            if (prompt) prompt.style.display = 'none';
+                            
+                            resolve(img);
+                        };
+                        img.onerror = reject;
+                        img.src = e.target.result;
+                    };
+                    
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            setupPuzzle() {
+                const total = this.gridSize * this.gridSize;
+                this.pieces = [];
+                this.correctOrder = [];
+
+                // Membuat urutan yang benar
+                for (let i = 0; i < total; i++) {
+                    this.correctOrder.push(i);
+                }
+
+                // Membuat pieces dengan urutan acak
+                this.pieces = [...this.correctOrder];
+                this.shuffleArray(this.pieces);
+
+                this.createPuzzleGrid();
+                this.updateProgress();
+            }
+
+            createPuzzleGrid() {
+                const grid = document.getElementById('puzzleGrid');
+                const pieceSize = Math.min(80, 300 / this.gridSize);
+                
+                grid.innerHTML = '';
+                grid.style.gridTemplateColumns = `repeat(${this.gridSize}, ${pieceSize}px)`;
+                grid.style.gridTemplateRows = `repeat(${this.gridSize}, ${pieceSize}px)`;
+
+                const canvas = document.getElementById('originalImage');
+                
+                for (let i = 0; i < this.pieces.length; i++) {
+                    const piece = document.createElement('canvas');
+                    piece.className = 'puzzle-piece';
+                    piece.width = pieceSize;
+                    piece.height = pieceSize;
+                    piece.dataset.index = i;
+                    piece.dataset.correctIndex = this.pieces[i];
+
+                    const ctx = piece.getContext('2d');
+                    const sourceCanvas = canvas;
+                    
+                    const row = Math.floor(this.pieces[i] / this.gridSize);
+                    const col = this.pieces[i] % this.gridSize;
+                    
+                    const sourceX = col * (250 / this.gridSize);
+                    const sourceY = row * (250 / this.gridSize);
+                    const sourceWidth = 250 / this.gridSize;
+                    const sourceHeight = 250 / this.gridSize;
+
+                    ctx.drawImage(sourceCanvas, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, pieceSize, pieceSize);
+
+                    piece.addEventListener('click', () => this.handlePieceClick(i));
+                    grid.appendChild(piece);
+                }
+            }
+
+            handlePieceClick(index) {
+                if (this.isComplete) return;
+
+                if (!this.gameStarted) {
+                    this.startGame();
+                }
+
+                const pieces = document.querySelectorAll('.puzzle-piece');
+                
+                if (this.selectedPiece === null) {
+                    // Pilih piece pertama
+                    this.selectedPiece = index;
+                    pieces[index].classList.add('selected');
+                } else if (this.selectedPiece === index) {
+                    // Batalkan pilihan
+                    this.selectedPiece = null;
+                    pieces[index].classList.remove('selected');
+                } else {
+                    // Tukar pieces
+                    const temp = this.pieces[this.selectedPiece];
+                    this.pieces[this.selectedPiece] = this.pieces[index];
+                    this.pieces[index] = temp;
+
+                    // Hapus seleksi
+                    pieces[this.selectedPiece].classList.remove('selected');
+                    this.selectedPiece = null;
+
+                    this.moves++;
+                    this.updateDisplay();
+                    this.createPuzzleGrid();
+                    this.checkWin();
+                }
+            }
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+
+            startGame() {
+                this.gameStarted = true;
+                this.startTime = Date.now();
+                this.timer = setInterval(() => this.updateTimer(), 1000);
+            }
+
+            updateTimer() {
+                if (!this.gameStarted) return;
+                
+                const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            updateProgress() {
+                let correct = 0;
+                for (let i = 0; i < this.pieces.length; i++) {
+                    if (this.pieces[i] === this.correctOrder[i]) {
+                        correct++;
+                    }
+                }
+
+                const percentage = Math.round((correct / this.pieces.length) * 100);
+                document.getElementById('progress').textContent = `${percentage}%`;
+                document.getElementById('progressFill').style.width = `${percentage}%`;
+
+                return percentage;
+            }
+
+            updateDisplay() {
+                document.getElementById('moves').textContent = this.moves;
+                this.updateProgress();
+            }
+
+            checkWin() {
+                const progress = this.updateProgress();
+                if (progress === 100) {
+                    this.isComplete = true;
+                    clearInterval(this.timer);
+                    this.showCongratulations();
+                }
+            }
+
+            showCongratulations() {
+                const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                document.getElementById('finalTime').textContent = timeString;
+                document.getElementById('finalMoves').textContent = this.moves;
+                document.getElementById('congratulations').style.display = 'block';
+
+                // Animasi pieces yang menang
+                const pieces = document.querySelectorAll('.puzzle-piece');
+                pieces.forEach((piece, index) => {
+                    setTimeout(() => {
+                        piece.classList.add('correct');
+                    }, index * 100);
+                });
+            }
+
+            setDifficulty(size) {
+                this.gridSize = size;
+                this.resetGame();
+                
+                // Update button aktif
+                document.querySelectorAll('.difficulty-buttons .btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+
+            shufflePuzzle() {
+                this.shuffleArray(this.pieces);
+                this.createPuzzleGrid();
+                this.updateDisplay();
+                
+                if (!this.gameStarted) {
+                    this.startGame();
+                }
+            }
+
+            resetGame() {
+                clearInterval(this.timer);
+                this.gameStarted = false;
+                this.isComplete = false;
+                this.moves = 0;
+                this.selectedPiece = null;
+                this.startTime = null;
+                
+                document.getElementById('timer').textContent = '00:00';
+                document.getElementById('congratulations').style.display = 'none';
+                
+                this.setupPuzzle();
+                this.updateDisplay();
+            }
+        }
+
+        // Inisialisasi game
+        let game;
+        
+        window.onload = function() {
+            game = new PuzzleGame();
+        };
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validasi file
+            if (!file.type.startsWith('image/')) {
+                alert('Silakan pilih file gambar yang valid!');
+                return;
+            }
+            
+            // Validasi ukuran file (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar! Maksimal 5MB.');
+                return;
+            }
+            
+            game.loadCustomImage(file).then(() => {
+                game.createDefaultImage();
+                game.setupPuzzle();
+                game.updateDisplay();
+            }).catch((error) => {
+                console.error('Error loading image:', error);
+                alert('Terjadi kesalahan saat memuat gambar. Silakan coba lagi.');
+            });
+        }
+
+        function setDifficulty(size) {
+            game.setDifficulty(size);
+        }
+
+        function shufflePuzzle() {
+            game.shufflePuzzle();
+        }
+
+        function resetGame() {
+            game.resetGame();
+        }
+    </script>
+</body>
+</html>
